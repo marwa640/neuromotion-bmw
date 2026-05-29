@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroMotion BMW — Engineering the Mind of Tomorrow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── CSS VARIABLES ─── */
+    :root {
+      --black:      #020408;
+      --deep:       #050d18;
+      --navy:       #061428;
+      --electric:   #0066ff;
+      --neon:       #00aaff;
+      --glow:       #00d4ff;
+      --silver:     #c8d8e8;
+      --white:      #f0f6ff;
+      --gold:       #b8922a;
+      --accent:     rgba(0,170,255,0.15);
+      --font-head:  'Orbitron', sans-serif;
+      --font-body:  'Rajdhani', sans-serif;
+      --font-mono:  'Share Tech Mono', monospace;
+    }
+
+    /* ─── RESET ─── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--silver);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.7;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* ─── CUSTOM CURSOR ─── */
+    #cursor-ring {
+      position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--glow);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform .12s ease, width .2s ease, height .2s ease, opacity .2s;
+      mix-blend-mode: screen;
+    }
+    #cursor-dot {
+      position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+      width: 6px; height: 6px;
+      background: var(--glow);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px var(--glow);
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--electric); border-radius: 2px; }
+
+    /* ─── LOADER ─── */
+    #loader {
+      position: fixed; inset: 0; background: var(--black);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9000; transition: opacity .8s ease;
+    }
+    #loader .logo-load {
+      font-family: var(--font-head);
+      font-size: clamp(1.4rem, 4vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: .3em;
+      color: var(--white);
+    }
+    #loader .logo-load span { color: var(--glow); }
+    #loader .bar-wrap { width: 260px; height: 2px; background: rgba(255,255,255,.08); margin-top: 28px; border-radius: 2px; overflow: hidden; }
+    #loader .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--electric), var(--glow)); animation: load 2.2s ease forwards; }
+    @keyframes load { to { width: 100%; } }
+    #loader .pct { font-family: var(--font-mono); font-size: .78rem; color: var(--glow); margin-top: 12px; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+      background: rgba(2,4,8,.7);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(0,170,255,.12);
+      transition: padding .4s ease;
+    }
+    nav.scrolled { padding: 14px 60px; }
+    .nav-brand {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-brand span { color: var(--glow); }
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-body);
+      font-size: .85rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      color: var(--silver);
+      text-decoration: none;
+      text-transform: uppercase;
+      position: relative;
+      transition: color .25s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 1px;
+      background: var(--glow);
+      transition: width .3s ease;
+    }
+    .nav-links a:hover { color: var(--glow); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      font-family: var(--font-head);
+      font-size: .72rem;
+      letter-spacing: .14em;
+      font-weight: 600;
+      padding: 10px 24px;
+      border: 1px solid var(--glow);
+      color: var(--glow);
+      background: transparent;
+      cursor: none;
+      text-decoration: none;
+      transition: background .3s, color .3s, box-shadow .3s;
+    }
+    .nav-cta:hover { background: var(--glow); color: var(--black); box-shadow: 0 0 30px rgba(0,212,255,.4); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+    .hamburger span { display: block; width: 26px; height: 1.5px; background: var(--glow); transition: .3s; }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(0,60,160,.35) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 30% at 80% 20%, rgba(0,180,255,.08) 0%, transparent 60%),
+                  var(--black);
+    }
+    /* grid lines */
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, black 30%, transparent 80%);
+    }
+    /* scan line animation */
+    #hero::after {
+      content: '';
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,.5), transparent);
+      animation: scan 6s linear infinite;
+    }
+    @keyframes scan { from { top: 0; opacity: 1; } to { top: 100%; opacity: 0; } }
+
+    .hero-wrap {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center; gap: 60px;
+      max-width: 1300px; width: 90%; margin: 0 auto;
+      padding: 140px 0 80px;
+    }
+    .hero-text { opacity: 0; animation: fadeUp .9s .4s ease forwards; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: .7rem;
+      letter-spacing: .2em; color: var(--glow);
+      border: 1px solid rgba(0,212,255,.3);
+      padding: 6px 16px; margin-bottom: 28px;
+    }
+    .hero-badge .dot { width: 6px; height: 6px; background: var(--glow); border-radius: 50%; animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(2.8rem, 6vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: .05em;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+    .hero-title .blue { color: var(--glow); }
+    .hero-title .line2 {
+      display: block;
+      -webkit-text-stroke: 1.5px rgba(200,220,240,.3);
+      color: transparent;
+      font-size: clamp(2rem, 4.5vw, 3.8rem);
+    }
+    .hero-slogan {
+      font-family: var(--font-body);
+      font-size: clamp(.9rem, 1.5vw, 1.12rem);
+      font-weight: 300;
+      letter-spacing: .08em;
+      color: var(--silver);
+      margin-bottom: 44px;
+      max-width: 420px;
+      border-left: 2px solid var(--electric);
+      padding-left: 18px;
+    }
+    .hero-btns { display: flex; gap: 18px; flex-wrap: wrap; }
+    .btn-primary {
+      font-family: var(--font-head);
+      font-size: .78rem; font-weight: 600;
+      letter-spacing: .16em;
+      padding: 16px 38px;
+      background: linear-gradient(135deg, var(--electric), var(--glow));
+      color: var(--black);
+      border: none; cursor: none;
+      text-decoration: none;
+      position: relative; overflow: hidden;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: box-shadow .3s, transform .2s;
+    }
+    .btn-primary::after {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(255,255,255,.15);
+      transform: translateX(-100%);
+      transition: transform .4s ease;
+    }
+    .btn-primary:hover { box-shadow: 0 0 40px rgba(0,170,255,.5); transform: translateY(-2px); }
+    .btn-primary:hover::after { transform: translateX(0); }
+    .btn-secondary {
+      font-family: var(--font-head);
+      font-size: .78rem; font-weight: 600;
+      letter-spacing: .14em;
+      padding: 15px 34px;
+      background: transparent;
+      color: var(--silver);
+      border: 1px solid rgba(200,220,240,.25);
+      cursor: none;
+      text-decoration: none;
+      transition: border-color .3s, color .3s;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+    .btn-secondary:hover { border-color: var(--glow); color: var(--glow); }
+
+    /* Hero Visual */
+    .hero-visual {
+      position: relative;
+      opacity: 0; animation: fadeIn 1.2s .7s ease forwards;
+    }
+    .brain-ring {
+      position: relative; width: 100%; max-width: 520px; margin: 0 auto;
+      aspect-ratio: 1;
+    }
+    .ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(0,170,255,.25);
+      animation: spinRing linear infinite;
+    }
+    .ring-1 { inset: 0; animation-duration: 14s; }
+    .ring-2 { inset: 8%; border-color: rgba(0,100,255,.2); animation-duration: 20s; animation-direction: reverse; }
+    .ring-3 { inset: 18%; border-color: rgba(0,212,255,.15); animation-duration: 28s; }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .ring::before {
+      content: '';
+      position: absolute;
+      width: 8px; height: 8px;
+      background: var(--glow);
+      border-radius: 50%;
+      top: -4px; left: 50%;
+      box-shadow: 0 0 12px var(--glow);
+    }
+    .brain-svg-wrap {
+      position: absolute; inset: 22%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* SVG Brain */
+    .brain-svg { width: 100%; height: 100%; opacity: .9; }
+    /* floating stats */
+    .hud-card {
+      position: absolute;
+      background: rgba(5,13,24,.85);
+      border: 1px solid rgba(0,170,255,.25);
+      backdrop-filter: blur(12px);
+      padding: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      line-height: 1.5;
+      animation: float 4s ease-in-out infinite;
+    }
+    .hud-card .hud-label { color: rgba(200,220,240,.5); letter-spacing: .1em; margin-bottom: 2px; }
+    .hud-card .hud-val { color: var(--glow); font-size: .9rem; }
+    .hud-1 { top: 10%; left: -5%; animation-delay: 0s; }
+    .hud-2 { bottom: 18%; right: -2%; animation-delay: 1.4s; }
+    .hud-3 { top: 52%; left: -8%; animation-delay: 2.6s; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    .car-silhouette {
+      position: absolute; bottom: -8%; left: 50%; transform: translateX(-50%);
+      width: 90%;
+      opacity: .55;
+      filter: drop-shadow(0 0 28px rgba(0,100,255,.6)) brightness(1.4);
+    }
+
+    /* ─── SECTION COMMONS ─── */
+    section { padding: 110px 0; }
+    .section-wrap { max-width: 1200px; margin: 0 auto; padding: 0 60px; }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: .7rem; letter-spacing: .3em;
+      color: var(--glow); text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700; letter-spacing: .06em;
+      color: var(--white); margin-bottom: 20px;
+      line-height: 1.15;
+    }
+    .section-title span { color: var(--glow); }
+    .section-sub {
+      font-size: 1.05rem; font-weight: 300;
+      color: rgba(200,220,240,.7);
+      max-width: 560px;
+    }
+    .divider { width: 60px; height: 2px; background: linear-gradient(90deg,var(--electric),var(--glow)); margin: 20px 0 40px; }
+
+    /* ─── ABOUT ─── */
+    #about { background: var(--deep); position: relative; overflow: hidden; }
+    #about::before {
+      content: '';
+      position: absolute; top: 0; right: 0; bottom: 0; width: 50%;
+      background: radial-gradient(ellipse 70% 80% at 80% 50%, rgba(0,60,160,.15) 0%, transparent 70%);
+    }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 44px; }
+    .stat-card {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(0,170,255,.1);
+      padding: 24px;
+      transition: background .3s, border-color .3s, transform .3s;
+    }
+    .stat-card:hover { background: rgba(0,100,255,.08); border-color: rgba(0,212,255,.35); transform: translateY(-4px); }
+    .stat-card .num {
+      font-family: var(--font-head);
+      font-size: 2.2rem; font-weight: 900;
+      color: var(--glow); margin-bottom: 4px;
+    }
+    .stat-card .lbl { font-size: .85rem; color: rgba(200,220,240,.6); letter-spacing: .06em; }
+    .about-visual {
+      position: relative;
+      background: rgba(5,13,24,.9);
+      border: 1px solid rgba(0,170,255,.15);
+      padding: 40px;
+    }
+    .about-visual::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--glow), transparent);
+    }
+    .tech-line {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(0,170,255,.08);
+      font-family: var(--font-mono); font-size: .8rem;
+    }
+    .tech-line .tl-icon {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(0,100,255,.15);
+      border: 1px solid rgba(0,170,255,.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; flex-shrink: 0;
+    }
+    .tech-line .tl-name { color: var(--silver); flex: 1; }
+    .tl-bar { flex: 2; height: 3px; background: rgba(255,255,255,.06); border-radius: 2px; overflow: hidden; }
+    .tl-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg,var(--electric),var(--glow)); transition: width 1.5s 0.3s ease; }
+    .tl-pct { color: var(--glow); width: 38px; text-align: right; }
+
+    /* ─── NEUROSCIENCE ─── */
+    #neuro { background: var(--black); }
+    .neuro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+    .neuro-card {
+      position: relative;
+      background: rgba(5,13,24,.95);
+      border: 1px solid rgba(0,170,255,.12);
+      padding: 36px 28px;
+      overflow: hidden;
+      transition: transform .35s ease, box-shadow .35s ease, border-color .35s;
+    }
+    .neuro-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--electric), var(--glow));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s ease;
+    }
+    .neuro-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,80,200,.25); border-color: rgba(0,212,255,.3); }
+    .neuro-card:hover::before { transform: scaleX(1); }
+    .neuro-icon {
+      width: 64px; height: 64px;
+      background: rgba(0,100,255,.12);
+      border: 1px solid rgba(0,170,255,.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin-bottom: 22px;
+      position: relative;
+    }
+    .neuro-icon::after {
+      content: '';
+      position: absolute; inset: 4px;
+      border-radius: 50%;
+      border: 1px dashed rgba(0,212,255,.2);
+      animation: spinRing 12s linear infinite;
+    }
+    .neuro-card h3 {
+      font-family: var(--font-head); font-size: 1rem;
+      font-weight: 600; letter-spacing: .1em;
+      color: var(--white); margin-bottom: 12px;
+    }
+    .neuro-card p { font-size: .9rem; color: rgba(200,220,240,.65); line-height: 1.75; }
+    .neuro-card .tag {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: .65rem;
+      letter-spacing: .15em; color: var(--glow);
+      border: 1px solid rgba(0,212,255,.25);
+      padding: 3px 10px; margin-top: 20px;
+    }
+    .neuro-number {
+      position: absolute; top: 20px; right: 24px;
+      font-family: var(--font-head); font-size: 3.5rem;
+      font-weight: 900; color: rgba(0,170,255,.05);
+      line-height: 1;
+    }
+
+    /* ─── AI DRIVING ─── */
+    #ai { background: var(--deep); position: relative; overflow: hidden; }
+    .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .ai-features { display: flex; flex-direction: column; gap: 0; }
+    .ai-feat {
+      display: flex; gap: 24px;
+      padding: 28px 0;
+      border-bottom: 1px solid rgba(0,170,255,.08);
+      transition: background .2s;
+      cursor: none;
+    }
+    .ai-feat:hover .ai-feat-icon { background: rgba(0,100,255,.25); border-color: var(--glow); box-shadow: 0 0 20px rgba(0,212,255,.2); }
+    .ai-feat-icon {
+      width: 52px; height: 52px; flex-shrink: 0;
+      background: rgba(0,100,255,.1);
+      border: 1px solid rgba(0,170,255,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      transition: .3s;
+    }
+    .ai-feat-text h4 {
+      font-family: var(--font-head); font-size: .9rem;
+      font-weight: 600; letter-spacing: .1em;
+      color: var(--white); margin-bottom: 6px;
+    }
+    .ai-feat-text p { font-size: .88rem; color: rgba(200,220,240,.6); }
+    /* AI console panel */
+    .ai-console {
+      background: rgba(2,4,8,.95);
+      border: 1px solid rgba(0,170,255,.2);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .console-header {
+      background: rgba(0,50,120,.3);
+      border-bottom: 1px solid rgba(0,170,255,.15);
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .c-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .c-dot.r { background: #ff5f57; } .c-dot.y { background: #ffbd2e; } .c-dot.g { background: #28c840; }
+    .console-title { font-family: var(--font-mono); font-size: .72rem; color: rgba(200,220,240,.4); margin-left: 8px; letter-spacing: .1em; }
+    .console-body { padding: 24px; font-family: var(--font-mono); font-size: .77rem; line-height: 2; }
+    .c-line { display: flex; gap: 12px; }
+    .c-prompt { color: var(--glow); }
+    .c-text { color: rgba(200,220,240,.75); }
+    .c-text.ok { color: #28c840; }
+    .c-text.warn { color: #ffbd2e; }
+    .c-text.info { color: var(--glow); }
+    .cursor-blink { animation: blink .9s step-end infinite; }
+    @keyframes blink { 50%{opacity:0} }
+
+    /* ─── BMW INSPIRATION ─── */
+    #bmw { background: var(--black); }
+    .bmw-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 60px; }
+    .bmw-block {
+      position: relative; overflow: hidden;
+      aspect-ratio: 4/3;
+      background: var(--deep);
+      border: 1px solid rgba(0,170,255,.1);
+    }
+    .bmw-block-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 28px;
+      background: linear-gradient(0deg, rgba(2,4,8,.95) 30%, transparent 100%);
+      transition: background .4s;
+    }
+    .bmw-block:hover .bmw-block-inner { background: linear-gradient(0deg, rgba(0,30,80,.95) 40%, rgba(0,30,80,.3) 100%); }
+    .bmw-block-bg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem; opacity: .06;
+      transition: transform .5s ease, opacity .4s;
+    }
+    .bmw-block:hover .bmw-block-bg { transform: scale(1.1); opacity: .1; }
+    .bmw-block h3 {
+      font-family: var(--font-head); font-size: .95rem;
+      font-weight: 600; letter-spacing: .12em;
+      color: var(--white); margin-bottom: 8px;
+    }
+    .bmw-block p { font-size: .84rem; color: rgba(200,220,240,.55); line-height: 1.6; }
+    .bmw-tag {
+      font-family: var(--font-mono); font-size: .65rem;
+      color: var(--glow); letter-spacing: .15em;
+      margin-bottom: 10px;
+    }
+    .bmw-block-line {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--electric), var(--glow));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s ease;
+    }
+    .bmw-block:hover .bmw-block-line { transform: scaleX(1); }
+
+    /* ─── GALLERY ─── */
+    #gallery { background: var(--deep); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: auto auto;
+      gap: 3px;
+      margin-top: 60px;
+    }
+    .gallery-item {
+      position: relative; overflow: hidden;
+      background: var(--navy);
+      border: 1px solid rgba(0,170,255,.08);
+      cursor: none;
+    }
+    .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+    .gallery-item:nth-child(5) { grid-column: span 2; }
+    .g-inner {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      transition: transform .5s ease;
+      background: linear-gradient(135deg, var(--navy), var(--deep));
+    }
+    .gallery-item:hover .g-inner { transform: scale(1.06); }
+    .g-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0);
+      display: flex; align-items: flex-end; padding: 20px;
+      transition: background .3s;
+    }
+    .gallery-item:hover .g-overlay { background: rgba(0,20,60,.7); }
+    .g-label {
+      font-family: var(--font-head); font-size: .78rem;
+      letter-spacing: .12em; color: var(--white);
+      opacity: 0; transform: translateY(10px);
+      transition: opacity .3s, transform .3s;
+    }
+    .gallery-item:hover .g-label { opacity: 1; transform: translateY(0); }
+    .gallery-item { aspect-ratio: 4/3; }
+    .gallery-item:nth-child(1) { aspect-ratio: auto; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: rgba(2,4,8,.98);
+      border-top: 1px solid rgba(0,170,255,.12);
+      padding: 80px 0 40px;
+    }
+    .footer-wrap { max-width: 1200px; margin: 0 auto; padding: 0 60px; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+    .footer-brand-name {
+      font-family: var(--font-head); font-size: 1.1rem;
+      font-weight: 900; letter-spacing: .2em;
+      color: var(--white); margin-bottom: 16px;
+    }
+    .footer-brand-name span { color: var(--glow); }
+    .footer-desc { font-size: .9rem; color: rgba(200,220,240,.45); line-height: 1.8; max-width: 280px; }
+    .footer-col h4 {
+      font-family: var(--font-head); font-size: .75rem;
+      font-weight: 600; letter-spacing: .2em;
+      color: var(--white); margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 10px; }
+    .footer-col a {
+      font-size: .88rem; color: rgba(200,220,240,.45);
+      text-decoration: none;
+      transition: color .25s;
+    }
+    .footer-col a:hover { color: var(--glow); }
+    .footer-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 28px;
+      border-top: 1px solid rgba(0,170,255,.08);
+      font-family: var(--font-mono); font-size: .72rem;
+      color: rgba(200,220,240,.25);
+    }
+    .social-links { display: flex; gap: 16px; }
+    .social-links a {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(0,170,255,.2);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(200,220,240,.5); text-decoration: none;
+      font-size: .9rem;
+      transition: .3s;
+    }
+    .social-links a:hover { border-color: var(--glow); color: var(--glow); box-shadow: 0 0 14px rgba(0,212,255,.2); }
+
+    /* ─── REVEAL ANIMATION ─── */
+    .reveal {
+      opacity: 0; transform: translateY(36px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      nav { padding: 18px 30px; }
+      .hero-wrap { grid-template-columns: 1fr; gap: 50px; padding-top: 120px; }
+      .hero-visual { max-width: 400px; margin: 0 auto; }
+      .about-grid, .ai-grid { grid-template-columns: 1fr; }
+      .neuro-grid { grid-template-columns: 1fr 1fr; }
+      .bmw-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-item:nth-child(1) { grid-column: span 2; }
+      .gallery-item:nth-child(5) { grid-column: span 1; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .section-wrap { padding: 0 24px; }
+      .neuro-grid, .bmw-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item:nth-child(1), .gallery-item:nth-child(5) { grid-column: span 1; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 16px; }
+      body { cursor: auto; }
+      #cursor-ring, #cursor-dot { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div id="cursor-ring"></div>
+  <div id="cursor-dot"></div>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="logo-load">NEURO<span>MOTION</span> BMW</div>
+    <div class="bar-wrap"><div class="bar"></div></div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a class="nav-brand" href="#hero">NEURO<span>MOTION</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#neuro">Neuroscience</a></li>
+      <li><a href="#ai">AI System</a></li>
+      <li><a href="#bmw">BMW</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+    </ul>
+    <a href="#neuro" class="nav-cta">ACCESS LAB</a>
+    <div class="hamburger" id="ham">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section id="hero">
+    <div class="hero-wrap">
+      <!-- Text -->
+      <div class="hero-text">
+        <div class="hero-badge"><span class="dot"></span> LABORATOIRE ACTIF — SÉRIE 2025</div>
+        <h1 class="hero-title">
+          <span class="blue">Neuro</span>Motion<br>
+          <span class="line2">BMW</span>
+        </h1>
+        <p class="hero-slogan">Engineering the Mind of Tomorrow — Where Neuroscience Meets BMW</p>
+        <div class="hero-btns">
+          <a href="#neuro" class="btn-primary">Explore Innovation</a>
+          <a href="#about" class="btn-secondary">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Visual -->
+      <div class="hero-visual">
+        <div class="brain-ring">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <!-- Brain SVG -->
+          <div class="brain-svg-wrap">
+            <svg class="brain-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="bG" cx="50%" cy="50%">
+                  <stop offset="0%" stop-color="#00d4ff" stop-opacity=".85"/>
+                  <stop offset="100%" stop-color="#0044cc" stop-opacity=".4"/>
+                </radialGradient>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <!-- Brain paths (stylized) -->
+              <g filter="url(#glow)" stroke="url(#bG)" fill="none" stroke-width="1.4" opacity=".9">
+                <!-- Left hemisphere -->
+                <path d="M100,60 C78,52 54,58 46,74 C38,90 42,110 54,120 C62,126 70,128 78,126"/>
+                <path d="M78,126 C68,136 66,150 76,158 C86,166 98,162 100,154"/>
+                <path d="M46,74 C38,68 30,72 28,82 C26,94 34,104 44,108"/>
+                <!-- Right hemisphere -->
+                <path d="M100,60 C122,52 146,58 154,74 C162,90 158,110 146,120 C138,126 130,128 122,126"/>
+                <path d="M122,126 C132,136 134,150 124,158 C114,166 102,162 100,154"/>
+                <path d="M154,74 C162,68 170,72 172,82 C174,94 166,104 156,108"/>
+                <!-- Corpus callosum -->
+                <path d="M78,100 Q100,94 122,100"/>
+                <path d="M76,108 Q100,102 124,108"/>
+                <!-- Neural paths -->
+                <path d="M60,80 Q72,76 80,88" stroke-width=".8" opacity=".6"/>
+                <path d="M140,80 Q128,76 120,88" stroke-width=".8" opacity=".6"/>
+                <path d="M56,95 Q64,90 68,100" stroke-width=".8" opacity=".5"/>
+                <path d="M144,95 Q136,90 132,100" stroke-width=".8" opacity=".5"/>
+                <path d="M62,110 Q70,116 74,126" stroke-width=".8" opacity=".6"/>
+                <path d="M138,110 Q130,116 126,126" stroke-width=".8" opacity=".6"/>
+              </g>
+              <!-- Neural nodes -->
+              <g fill="var(--glow)" opacity=".9">
+                <circle cx="60" cy="80" r="3" opacity=".8"><animate attributeName="opacity" values=".8;.2;.8" dur="2.1s" repeatCount="indefinite"/></circle>
+                <circle cx="140" cy="80" r="3" opacity=".8"><animate attributeName="opacity" values=".8;.2;.8" dur="1.7s" repeatCount="indefinite"/></circle>
+                <circle cx="100" cy="97" r="4" opacity="1"><animate attributeName="r" values="4;5.5;4" dur="2s" repeatCount="indefinite"/></circle>
+                <circle cx="76" cy="126" r="2.5"><animate attributeName="opacity" values="1;.3;1" dur="1.5s" repeatCount="indefinite"/></circle>
+                <circle cx="124" cy="126" r="2.5"><animate attributeName="opacity" values="1;.3;1" dur="1.9s" repeatCount="indefinite"/></circle>
+                <circle cx="56" cy="95" r="2"><animate attributeName="opacity" values=".6;1;.6" dur="2.5s" repeatCount="indefinite"/></circle>
+                <circle cx="144" cy="95" r="2"><animate attributeName="opacity" values=".6;1;.6" dur="2.2s" repeatCount="indefinite"/></circle>
+              </g>
+              <!-- Signal pulses -->
+              <circle cx="60" cy="80" r="0" fill="none" stroke="var(--glow)" stroke-width=".8">
+                <animate attributeName="r" values="0;18;0" dur="2.5s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="1;0;0" dur="2.5s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="140" cy="80" r="0" fill="none" stroke="var(--glow)" stroke-width=".8">
+                <animate attributeName="r" values="0;16;0" dur="2.1s" begin=".8s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="1;0;0" dur="2.1s" begin=".8s" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+          </div>
+          <!-- HUD Cards -->
+          <div class="hud-card hud-1">
+            <div class="hud-label">NEURAL ACTIVITY</div>
+            <div class="hud-val">94.7%</div>
+          </div>
+          <div class="hud-card hud-2">
+            <div class="hud-label">RESPONSE TIME</div>
+            <div class="hud-val">0.003s</div>
+          </div>
+          <div class="hud-card hud-3">
+            <div class="hud-label">AI SYNC</div>
+            <div class="hud-val">ACTIVE</div>
+          </div>
+          <!-- Car silhouette SVG -->
+          <svg class="car-silhouette" viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="carGrad" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stop-color="#0044cc" stop-opacity=".3"/>
+                <stop offset="50%" stop-color="#00aaff" stop-opacity=".7"/>
+                <stop offset="100%" stop-color="#0044cc" stop-opacity=".3"/>
+              </linearGradient>
+            </defs>
+            <!-- BMW-inspired sports car silhouette -->
+            <path d="M30,120 L50,120 C55,120 58,105 80,90 C105,72 160,60 220,56 C260,53 290,52 320,52 C370,52 420,58 460,68 C490,75 510,85 530,100 C540,108 545,120 550,120 L570,120"
+                  stroke="url(#carGrad)" stroke-width="2" fill="none"/>
+            <!-- Roof -->
+            <path d="M190,92 C210,65 260,42 320,40 C380,40 420,55 450,78"
+                  stroke="url(#carGrad)" stroke-width="1.5" fill="none" opacity=".7"/>
+            <!-- Wheels -->
+            <circle cx="140" cy="122" r="26" stroke="url(#carGrad)" stroke-width="1.5" fill="none"/>
+            <circle cx="140" cy="122" r="14" stroke="url(#carGrad)" stroke-width="1" fill="none" opacity=".5"/>
+            <circle cx="450" cy="122" r="26" stroke="url(#carGrad)" stroke-width="1.5" fill="none"/>
+            <circle cx="450" cy="122" r="14" stroke="url(#carGrad)" stroke-width="1" fill="none" opacity=".5"/>
+            <!-- BMW kidney grill hint -->
+            <ellipse cx="300" cy="58" rx="16" ry="8" stroke="url(#carGrad)" stroke-width="1" fill="none" opacity=".6"/>
+            <line x1="300" y1="50" x2="300" y2="66" stroke="url(#carGrad)" stroke-width=".8" opacity=".5"/>
+            <!-- Ground glow -->
+            <ellipse cx="300" cy="148" rx="200" ry="8" fill="rgba(0,100,255,.12)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <!-- Bottom bar -->
+    <div style="position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,170,255,.3),transparent)"></div>
+  </section>
+
+  <!-- ─── ABOUT ─── -->
+  <section id="about">
+    <div class="section-wrap">
+      <div class="about-grid">
+        <div class="reveal">
+          <div class="section-label">// 01 — À PROPOS</div>
+          <h2 class="section-title">Le Laboratoire<br><span>NeuroMotion</span></h2>
+          <div class="divider"></div>
+          <p class="section-sub">
+            NeuroMotion BMW est un laboratoire de recherche fictif à la pointe de l'innovation, fusionnant les neurosciences cognitives, l'intelligence artificielle et l'ingénierie automobile inspirée de BMW. Notre mission : créer une interface cerveau-véhicule sans précédent.
+          </p>
+          <div class="about-stats">
+            <div class="stat-card"><div class="num">128+</div><div class="lbl">Chercheurs</div></div>
+            <div class="stat-card"><div class="num">3.4M</div><div class="lbl">Data Points</div></div>
+            <div class="stat-card"><div class="num">99.8%</div><div class="lbl">Précision IA</div></div>
+            <div class="stat-card"><div class="num">2025</div><div class="lbl">Fondé</div></div>
+          </div>
+        </div>
+        <div class="about-visual reveal">
+          <div class="tech-line">
+            <div class="tl-icon">🧠</div>
+            <div class="tl-name">NEURAL INTERFACE</div>
+            <div class="tl-bar"><div class="tl-fill" style="width:0" data-w="94%"></div></div>
+            <div class="tl-pct">94%</div>
+          </div>
+          <div class="tech-line">
+            <div class="tl-icon">🤖</div>
+            <div class="tl-name">AI PROCESSING</div>
+            <div class="tl-bar"><div class="tl-fill" style="width:0" data-w="89%"></div></div>
+            <div class="tl-pct">89%</div>
+          </div>
+          <div class="tech-line">
+            <div class="tl-icon">🚗</div>
+            <div class="tl-name">DRIVE SYSTEMS</div>
+            <div class="tl-bar"><div class="tl-fill" style="width:0" data-w="97%"></div></div>
+            <div class="tl-pct">97%</div>
+          </div>
+          <div class="tech-line">
+            <div class="tl-icon">⚡</div>
+            <div class="tl-name">ELECTRO SYNC</div>
+            <div class="tl-bar"><div class="tl-fill" style="width:0" data-w="82%"></div></div>
+            <div class="tl-pct">82%</div>
+          </div>
+          <div class="tech-line" style="border-bottom:none">
+            <div class="tl-icon">🛡️</div>
+            <div class="tl-name">SAFETY CORE</div>
+            <div class="tl-bar"><div class="tl-fill" style="width:0" data-w="100%"></div></div>
+            <div class="tl-pct">100%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── NEUROSCIENCE ─── -->
+  <section id="neuro">
+    <div class="section-wrap">
+      <div class="reveal">
+        <div class="section-label">// 02 — TECHNOLOGIE NEUROSCIENCE</div>
+        <h2 class="section-title">Interface <span>Cerveau-Machine</span></h2>
+        <div class="divider"></div>
+        <p class="section-sub">Des capteurs biométriques de précision lisent l'état cognitif du conducteur en temps réel, permettant une adaptation instantanée du véhicule.</p>
+      </div>
+      <div class="neuro-grid">
+        <div class="neuro-card reveal">
+          <div class="neuro-number">01</div>
+          <div class="neuro-icon">🧬</div>
+          <h3>CAPTEURS CÉRÉBRAUX</h3>
+          <p>Réseau de 64 électrodes EEG intégrées dans le volant et le siège, captant les ondes cérébrales alpha, bêta et gamma avec une résolution de 0.1ms.</p>
+          <span class="tag">EEG · EMG · BCI</span>
+        </div>
+        <div class="neuro-card reveal">
+          <div class="neuro-number">02</div>
+          <div class="neuro-icon">🎯</div>
+          <h3>ANALYSE CONCENTRATION</h3>
+          <p>Algorithme de deep learning analysant l'attention du conducteur en continu. Détecte les micro-distractions 340ms avant qu'elles ne deviennent critiques.</p>
+          <span class="tag">DEEP LEARNING · NLP</span>
+        </div>
+        <div class="neuro-card reveal">
+          <div class="neuro-number">03</div>
+          <div class="neuro-icon">😴</div>
+          <h3>DÉTECTION FATIGUE</h3>
+          <p>Fusion de données physiologiques : fréquence cardiaque, rythme respiratoire, clignements oculaires et tonus musculaire pour prévenir la microsommeil.</p>
+          <span class="tag">BIOMARKERS · SENSOR FUSION</span>
+        </div>
+        <div class="neuro-card reveal">
+          <div class="neuro-number">04</div>
+          <div class="neuro-icon">⚡</div>
+          <h3>RÉPONSE ADAPTATIVE</h3>
+          <p>Le système ajuste en temps réel : suspension magnéto-rhéologique, climatisation ciblée et stimulation haptique selon l'état neurologique détecté.</p>
+          <span class="tag">ADAPTIVE CONTROL</span>
+        </div>
+        <div class="neuro-card reveal">
+          <div class="neuro-number">05</div>
+          <div class="neuro-icon">💎</div>
+          <h3>PROFIL NEURAL UNIQUE</h3>
+          <p>Apprentissage personnalisé : le système crée votre empreinte cérébrale unique et s'y adapte, améliorant la précision de 12% chaque semaine.</p>
+          <span class="tag">PERSONALIZATION · ML</span>
+        </div>
+        <div class="neuro-card reveal">
+          <div class="neuro-number">06</div>
+          <div class="neuro-icon">🔐</div>
+          <h3>NEURO-AUTHENTIFICATION</h3>
+          <p>Votre signature cérébrale unique sert d'authentification impossible à falsifier. Démarrage du véhicule par reconnaissance des ondes P300 exclusivement.</p>
+          <span class="tag">BIOMETRIC · SECURITY</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── AI DRIVING ─── -->
+  <section id="ai">
+    <div class="section-wrap">
+      <div class="ai-grid">
+        <div class="reveal">
+          <div class="section-label">// 03 — SYSTÈME IA</div>
+          <h2 class="section-title">Intelligence<br><span>Artificielle</span><br>de Conduite</h2>
+          <div class="divider"></div>
+          <div class="ai-features">
+            <div class="ai-feat">
+              <div class="ai-feat-icon">🌐</div>
+              <div class="ai-feat-text">
+                <h4>VISION 360° QUANTIQUE</h4>
+                <p>48 capteurs LiDAR, radar et caméras thermiques fusionnés par un réseau neuronal convolutif traitant 2 millions de points par seconde.</p>
+              </div>
+            </div>
+            <div class="ai-feat">
+              <div class="ai-feat-icon">🛡️</div>
+              <div class="ai-feat-text">
+                <h4>SÉCURITÉ PRÉDICTIVE</h4>
+                <p>Anticipation des dangers jusqu'à 8 secondes à l'avance grâce à des modèles probabilistes entraînés sur 200 millions de kilomètres.</p>
+              </div>
+            </div>
+            <div class="ai-feat">
+              <div class="ai-feat-icon">🔄</div>
+              <div class="ai-feat-text">
+                <h4>APPRENTISSAGE CONTINU</h4>
+                <p>Le réseau s'améliore en temps réel via federated learning, partageant anonymement des insights avec la flotte mondiale NeuroMotion.</p>
+              </div>
+            </div>
+            <div class="ai-feat">
+              <div class="ai-feat-icon">🗣️</div>
+              <div class="ai-feat-text">
+                <h4>DIALOGUE COGNITIF</h4>
+                <p>Interface conversationnelle à latence zéro basée sur un LLM propriétaire, comprenant le contexte émotionnel et anticipant les intentions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- AI Console -->
+        <div class="ai-console reveal">
+          <div class="console-header">
+            <div class="c-dot r"></div><div class="c-dot y"></div><div class="c-dot g"></div>
+            <div class="console-title">NEUROMOTION OS v4.2.1 — AI CORE</div>
+          </div>
+          <div class="console-body" id="console-body">
+            <div class="c-line"><span class="c-prompt">$</span><span class="c-text"> System init...</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text ok"> Neural interface: CONNECTED</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text ok"> AI engine: ONLINE</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text info"> Loading driver profile...</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text ok"> Profile verified: ██████</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text"> Calibrating 64 EEG nodes...</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text ok"> Calibration complete: 64/64</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text"> Cognitive load: <span style="color:var(--glow)">12%</span> (OPTIMAL)</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text"> Fatigue index: <span style="color:#28c840">0.04</span> (ALERT)</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text warn"> Scanning road: 2.1km ahead</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text ok"> Predictive model: READY</span></div>
+            <div class="c-line"><span class="c-prompt">›</span><span class="c-text info"> NeuroMotion BMW ACTIVE</span></div>
+            <div class="c-line"><span class="c-prompt">$</span><span class="c-text"> <span class="cursor-blink">█</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── BMW INSPIRATION ─── -->
+  <section id="bmw">
+    <div class="section-wrap">
+      <div class="reveal">
+        <div class="section-label">// 04 — INSPIRATION BMW</div>
+        <h2 class="section-title">Design, <span>Performance</span> & Luxe</h2>
+        <div class="divider"></div>
+        <p class="section-sub">Chaque aspect de NeuroMotion BMW est imprégné du savoir-faire centenaire BMW — alliant héritage automobile et futurisme technologique.</p>
+      </div>
+      <div class="bmw-grid">
+        <div class="bmw-block reveal">
+          <div class="bmw-block-bg">🎨</div>
+          <div class="bmw-block-line"></div>
+          <div class="bmw-block-inner">
+            <div class="bmw-tag">// ESTHÉTIQUE</div>
+            <h3>DESIGN SCULPTURE</h3>
+            <p>Lignes tendues, double-rein iconique et surface NeuroGlass adaptative qui modifie son opacité selon l'état du conducteur.</p>
+          </div>
+        </div>
+        <div class="bmw-block reveal">
+          <div class="bmw-block-bg">⚡</div>
+          <div class="bmw-block-line"></div>
+          <div class="bmw-block-inner">
+            <div class="bmw-tag">// PERFORMANCE</div>
+            <h3>MOTORISATION QUANTIQUE</h3>
+            <p>Système de propulsion électrique bi-moteur produisant 850ch, calibré par IA selon les paramètres physiologiques du conducteur.</p>
+          </div>
+        </div>
+        <div class="bmw-block reveal">
+          <div class="bmw-block-bg">💎</div>
+          <div class="bmw-block-line"></div>
+          <div class="bmw-block-inner">
+            <div class="bmw-tag">// LUXE</div>
+            <h3>COCKPIT NEURAL</h3>
+            <p>Habitacle zéro distraction avec surfaces holographiques contextuelles, matériaux biomatiques et ambiance lumineuse neuroadaptative.</p>
+          </div>
+        </div>
+        <div class="bmw-block reveal">
+          <div class="bmw-block-bg">🌍</div>
+          <div class="bmw-block-line"></div>
+          <div class="bmw-block-inner">
+            <div class="bmw-tag">// DURABILITÉ</div>
+            <h3>BILAN CARBONE ZÉRO</h3>
+            <p>Matériaux biosourcés, recyclage neural-loop des composants électroniques et énergie 100% renouvelable en production.</p>
+          </div>
+        </div>
+        <div class="bmw-block reveal">
+          <div class="bmw-block-bg">🔮</div>
+          <div class="bmw-block-line"></div>
+          <div class="bmw-block-inner">
+            <div class="bmw-tag">// FUTUR</div>
+            <h3>BMW VISION 2040</h3>
+            <p>Prototype de l'automobile de 2040 : entité vivante, respirant au rythme de son conducteur et s'adaptant à son environnement.</p>
+          </div>
+        </div>
+        <div class="bmw-block reveal">
+          <div class="bmw-block-bg">🏆</div>
+          <div class="bmw-block-line"></div>
+          <div class="bmw-block-inner">
+            <div class="bmw-tag">// HÉRITAGE</div>
+            <h3>108 ANS D'EXCELLENCE</h3>
+            <p>Fondé sur la philosophie Freude am Fahren, NeuroMotion réinvente le plaisir de conduire à l'ère de l'intelligence augmentée.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── GALLERY ─── -->
+  <section id="gallery">
+    <div class="section-wrap">
+      <div class="reveal">
+        <div class="section-label">// 05 — GALERIE</div>
+        <h2 class="section-title">Vision <span>Futuriste</span></h2>
+        <div class="divider"></div>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item reveal">
+          <div class="g-inner" style="background:linear-gradient(135deg,#020d1e,#003080,#020d1e)">🚗</div>
+          <div class="g-overlay"><div class="g-label">BMW NEURO CONCEPT 2025</div></div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="g-inner" style="background:linear-gradient(135deg,#020812,#001840,#020812)">🧠</div>
+          <div class="g-overlay"><div class="g-label">NEURAL MAPPING UNIT</div></div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="g-inner" style="background:linear-gradient(135deg,#050d18,#004060,#050d18)">🤖</div>
+          <div class="g-overlay"><div class="g-label">AI CORE ARCHITECTURE</div></div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="g-inner" style="background:linear-gradient(135deg,#020a14,#002850,#020a14)">🛸</div>
+          <div class="g-overlay"><div class="g-label">AERODYNAMIC PROFILE</div></div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="g-inner" style="background:linear-gradient(135deg,#030a10,#003870,#030a10)">💡</div>
+          <div class="g-overlay"><div class="g-label">COCKPIT HOLOGRAPHIQUE</div></div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="g-inner" style="background:linear-gradient(135deg,#020c1a,#001a5a,#020c1a)">⚡</div>
+          <div class="g-overlay"><div class="g-label">SYSTÈME DE PROPULSION</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-wrap">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-name">NEURO<span>MOTION</span> BMW</div>
+          <p class="footer-desc">
+            Un laboratoire fictif de recherche à la frontière des neurosciences, de l'IA et de l'innovation automobile. Engineering the Mind of Tomorrow.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>NAVIGATION</h4>
+          <ul>
+            <li><a href="#hero">Accueil</a></li>
+            <li><a href="#about">À Propos</a></li>
+            <li><a href="#neuro">Neuroscience</a></li>
+            <li><a href="#ai">Système IA</a></li>
+            <li><a href="#bmw">BMW</a></li>
+            <li><a href="#gallery">Galerie</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>RECHERCHE</h4>
+          <ul>
+            <li><a href="#">Publications</a></li>
+            <li><a href="#">Brevets</a></li>
+            <li><a href="#">Partenariats</a></li>
+            <li><a href="#">Consortium</a></li>
+            <li><a href="#">Open Data</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>CONTACT</h4>
+          <ul>
+            <li><a href="#">lab@neuromotion.bmw</a></li>
+            <li><a href="#">+49 89 123 456</a></li>
+            <li><a href="#">BMW Welt, Munich</a></li>
+            <li><a href="#">Rejoindre l'équipe</a></li>
+            <li><a href="#">Presse & Médias</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© 2025 NeuroMotion BMW Research Laboratory — Projet Fictif Académique</div>
+        <div class="social-links">
+          <a href="#">𝕏</a>
+          <a href="#">in</a>
+          <a href="#">yt</a>
+          <a href="#">gh</a>
+        </div>
+        <div>ENGINEERED WITH 🧠 & ⚡</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ─── LOADER ─── */
+    const loader = document.getElementById('loader');
+    const pct    = document.getElementById('pct');
+    let p = 0;
+    const iv = setInterval(() => {
+      p = Math.min(p + Math.random() * 6, 100);
+      pct.textContent = Math.floor(p) + '%';
+      if (p >= 100) {
+        clearInterval(iv);
+        setTimeout(() => { loader.style.opacity = '0'; setTimeout(() => loader.style.display = 'none', 800); }, 300);
+      }
+    }, 60);
+
+    /* ─── CURSOR ─── */
+    const ring = document.getElementById('cursor-ring');
+    const dot  = document.getElementById('cursor-dot');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+    (function lerpCursor(){
+      rx += (mx-rx)*.12; ry += (my-ry)*.12;
+      ring.style.left=rx+'px'; ring.style.top=ry+'px';
+      requestAnimationFrame(lerpCursor);
+    })();
+    document.querySelectorAll('a,button,.neuro-card,.ai-feat,.stat-card,.bmw-block,.gallery-item').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{ ring.style.width='60px'; ring.style.height='60px'; });
+      el.addEventListener('mouseleave',()=>{ ring.style.width='36px'; ring.style.height='36px'; });
+    });
+
+    /* ─── NAV SCROLL ─── */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll',()=>{ nav.classList.toggle('scrolled',window.scrollY>60); });
+
+    /* ─── REVEAL ─── */
+    const revealEls = document.querySelectorAll('.reveal');
+    const ro = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('visible');
+          /* animate bars */
+          e.target.querySelectorAll('.tl-fill').forEach(b=>{
+            b.style.width = b.dataset.w;
+          });
+        }
+      });
+    },{ threshold:0.15 });
+    revealEls.forEach(el=>ro.observe(el));
+
+    /* ─── TYPING CONSOLE ─── */
+    /* already static, just ensure bars init */
+
+    /* ─── STAGGER NEURO/BMW CARDS ─── */
+    document.querySelectorAll('.neuro-card, .bmw-block, .gallery-item, .stat-card').forEach((el,i)=>{
+      el.style.transitionDelay = (i * 0.08) + 's';
+    });
+  </script>
+</body>
+</html>
